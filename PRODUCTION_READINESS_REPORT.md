@@ -2,11 +2,11 @@
 
 Date (baseline): 2026-02-28
 Last Updated: 2026-03-02
-Reviewer: Staff/Principal Engineering Review (evidence-based)
+Historical engineering assessment. See the [portfolio evaluation](docs/EVALUATION.md) for independently checked evidence and [deployment notes](docs/DEPLOYMENT.md) for endpoint status.
 
 ## Executive Summary
 
-Current state (2026-03-01): the app is production MVP-ready with validated staged promotion. GitHub Actions `workflow_dispatch` runs `#31`/`#32` (2026-02-28 UTC) and `#41` (2026-03-01 UTC) completed successfully through production deployment and smoke verification.
+Historical state (2026-03-01): the project recorded successful staged promotions. GitHub Actions `workflow_dispatch` runs `#31`/`#32` (2026-02-28 UTC) and `#41` (2026-03-01 UTC) completed successfully through production deployment and smoke verification.
 Deployment model: promotion is SSH-based and host-agnostic (`scripts/prod/deploy-remote.sh`), which is compatible with Linux VM targets such as GCP Compute Engine when SSH/Docker prerequisites are met.
 
 Top 5 remaining issues to address next:
@@ -22,21 +22,11 @@ Major improvements completed since baseline:
 - PR4 delivered CI security gates (TruffleHog, CodeQL, Trivy), controlled promotion workflow, smoke testing, and rollback path.
 - API container hardening now runs as non-root (`USER app`), and container scan blockers were resolved.
 
-## Readiness Score (0-10)
+## Engineering evidence
 
-Final score: **9.0 / 10**
-
-Rubric:
-- Security & Privacy: 1.6 / 2.0
-- Reliability & Correctness: 1.7 / 2.0
-- Observability: 1.1 / 2.0
-- Performance & Cost Control: 1.8 / 2.0
-- AI Quality & Safety: 1.5 / 2.0
-- Deployment/CI/CD/Maintainability modifiers: +1.3 / 2.0
-
-Interpretation:
-- Strong production MVP posture with staged promotion and security gates operational.
-- Not yet enterprise-ready due to governance/privacy, full observability operationalization, and remaining compliance gaps.
+- The staged delivery workflow includes code, secret and container scans, health and authentication smoke checks, and a rollback path.
+- [GitHub Actions run 22578711484](https://github.com/jasonjlcl/Skill-Forge-/actions/runs/22578711484) records successful staging and production deploy jobs on March 2, 2026.
+- The [local evaluation](docs/EVALUATION.md) records the fixed retrieval and safety checks, including their denominators.
 
 ## Status Update Since Baseline (2026-03-01)
 

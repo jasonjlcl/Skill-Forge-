@@ -1,10 +1,10 @@
 # System Architecture
 
-This document is Markdown (`.md`) so GitHub can render Mermaid diagrams directly.
+See the [portfolio case study](README.md) for the overview and the [deployment guide](docs/DEPLOYMENT.md) for dated hosting status.
 
 ## Overview
 
-Skill Forge is a production-ready React SPA + Express platform for GenAI onboarding, combining personalized learning chat, quizzes, progress analytics, and secure cloud operations.
+Skill Forge is a React SPA and Express platform for GenAI onboarding, combining personalized learning chat, quizzes, progress analytics, and secure cloud operations.
 
 ```mermaid
 flowchart LR
@@ -17,7 +17,7 @@ flowchart LR
 
   API --> DB[("PostgreSQL via Drizzle")]
   API --> VS[("ChromaDB / InMemory Vector Store")]
-  API --> LLM["Gemini 1.5 Flash / OpenAI gpt-4o-mini"]
+  API --> LLM["Configured model providers or local fallback"]
 ```
 
 ## Chat Safety and Retrieval Flow
@@ -42,10 +42,11 @@ sequenceDiagram
   SAFE-->>API: trust/risk-tagged context
   API->>LLM: prompt(question + sanitized context)
   API->>OBS: span(llm.generate) + token usage metric
-  LLM-->>API: answer draft
-  API->>SAFE: moderate output
-  SAFE-->>API: allow/reframe/block + safe answer
-  API-->>SPA: SSE meta/token/done
+  API-->>SPA: SSE meta with source details
+  LLM-->>API: incremental output or completed answer
+  API->>SAFE: screen stream previews and moderate final answer
+  SAFE-->>API: allow/reframe/block + final answer
+  API-->>SPA: SSE token and done
   API->>OBS: mark stream_completed or stream_aborted
 ```
 
@@ -57,9 +58,9 @@ sequenceDiagram
 - Data: PostgreSQL for transactional data, ChromaDB (or in-memory fallback) for retrieval.
   - Pending stream requests are persisted with TTL/expiry semantics for restart and replica safety.
 - AI:
-  - `services/gemini.ts` provider orchestration (Gemini -> OpenAI -> deterministic fallback).
+  - `services/gemini.ts` provider orchestration (Gemini and OpenAI according to provider configuration, with deterministic fallback).
   - `services/vectorStore.ts` retrieval and context budgeting.
-  - `services/embeddings.ts` semantic embedding provider (OpenAI) with non-prod hash fallback.
+  - `services/embeddings.ts` semantic embedding provider (OpenAI) with a configurable hash mode and fallback behavior.
   - `services/safety.ts` context sanitization and output moderation.
 - Observability:
   - `services/observability.ts` central tracing/metrics helpers and periodic summary logs.
@@ -140,9 +141,9 @@ Migration apply flow:
 
 - CI promotion uses an SSH-based remote deploy script (`scripts/prod/deploy-remote.sh`), so the host provider is interchangeable.
 - GCP Compute Engine is supported as a VM target when Docker, Docker Compose, and required ports/secrets are configured.
-- Current production edge uses GCP global HTTPS load balancing with Google-managed TLS and Cloud Armor.
-- As of March 2, 2026, Cloud Armor SQLi (`1000`) and XSS (`1100`) baseline WAF rules are intentionally set to `preview=true` while false positives are tuned.
+- The March 2026 production edge used GCP global HTTPS load balancing with Google-managed TLS and Cloud Armor.
+- As of March 2, 2026, Cloud Armor SQLi (`1000`) and XSS (`1100`) baseline WAF rules were recorded as set to `preview=true` while false positives are tuned.
 - Cloud Armor retention protection is a precise rule pair: strict allow (`POST` + retention path + scheduler marker header + optional shared key/CIDR allowlist) followed by explicit deny for all other retention-path traffic.
-- Retention automation is scheduled in Cloud Scheduler with OIDC authentication to the internal retention endpoint.
+- Retention automation was configured in Cloud Scheduler with OIDC authentication to the internal retention endpoint.
 - Monitoring setup script operationalizes logs-based API metrics, SLO burn-rate alerts, and an API dashboard for on-call triage.
-- Latest successful staged promotion run: GitHub Actions `22578711484` (March 2, 2026), with both staging and production deploy jobs passing.
+- In [GitHub Actions run 22578711484](https://github.com/jasonjlcl/Skill-Forge-/actions/runs/22578711484) on March 2, 2026, both deploy jobs passed.

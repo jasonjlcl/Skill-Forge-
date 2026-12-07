@@ -4,12 +4,12 @@ Use this profile when the priority is the lowest predictable cloud bill, with qu
 
 ## Lowest-Cost Runtime Profile
 
-Start from `.env.production.example`; it now defaults to the low-cost profile.
+The repository’s `.env.production.example` records the low-cost profile. Before enabling a paid provider, select an available model and verify it with a smoke test.
 
 Key settings:
 
 - `LLM_PROVIDER=gemini` prevents accidental OpenAI fallback spend.
-- `GEMINI_MODEL=gemini-2.0-flash-lite` targets the low-cost Gemini text tier.
+- The template’s `gemini-2.0-flash-lite` was a low-cost option. Google lists it as shut down. [Gemini API deprecations](https://aistudio.google.com/docs/deprecations#gemini-20-deprecated-models)
 - `EMBEDDING_PROVIDER=hash` disables paid embedding API calls for both ingestion and retrieval queries.
 - `RAG_TOP_K=2`, `RAG_MAX_TOP_K=4`, and `RAG_MAX_CONTEXT_CHARS=1800` cap prompt input tokens.
 - `RAG_REQUIRE_CONTEXT=true` skips paid LLM calls when retrieval finds no relevant context.
