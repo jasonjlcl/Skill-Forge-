@@ -1,4 +1,4 @@
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app/server
 
 COPY server/package*.json ./
@@ -11,7 +11,7 @@ RUN npm run build
 FROM build AS deps-prod
 RUN npm prune --omit=dev
 
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
 WORKDIR /app/server
 ENV NODE_ENV=production
 ENV PORT=4000

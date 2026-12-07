@@ -1,9 +1,9 @@
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
-import { Resource } from '@opentelemetry/resources';
+import { resourceFromAttributes } from '@opentelemetry/resources';
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { ConsoleMetricExporter, PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
-import { ConsoleSpanExporter } from '@opentelemetry/sdk-trace-base';
+import { ConsoleSpanExporter } from '@opentelemetry/sdk-trace';
 import { SemanticResourceAttributes } from '@opentelemetry/semantic-conventions';
 import { env } from '../config/env.js';
 
@@ -104,13 +104,13 @@ export const initializeTelemetry = async (): Promise<void> => {
     });
 
     sdk = new NodeSDK({
-      resource: new Resource({
+      resource: resourceFromAttributes({
         [SemanticResourceAttributes.SERVICE_NAME]: env.otelServiceName,
         [SemanticResourceAttributes.SERVICE_VERSION]: env.otelServiceVersion ?? '0.1.0',
         [SemanticResourceAttributes.DEPLOYMENT_ENVIRONMENT]: env.NODE_ENV,
       }),
       traceExporter,
-      metricReader,
+      metricReaders: [metricReader],
     });
 
     await sdk.start();
